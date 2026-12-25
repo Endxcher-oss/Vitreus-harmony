@@ -22,8 +22,9 @@ export class RemoteServerSettings {
 
   static normalizeAddress(input: string): string {
     const server = input.trim().replace(/\/+$/, '');
-    if (/[\s\\?#]/.test(server)) { return ''; }
-    const authority = /^https?:\/\/(\[[0-9a-f:.]+\]|[^\[\]/:@]+)(?::(\d{1,5}))?(?:\/.*)?$/i.exec(server);
+    // 允许查询参数：portal 等能力链接用 ?token= 换取登录 Cookie；片段仍然禁止。
+    if (/[\s\\#]/.test(server)) { return ''; }
+    const authority = /^https?:\/\/(\[[0-9a-f:.]+\]|[^\[\]/:@]+)(?::(\d{1,5}))?(?:[/?].*)?$/i.exec(server);
     if (authority === null) { return ''; }
     const port = authority[2];
     if (port !== undefined && (Number(port) < 1 || Number(port) > 65535)) { return ''; }

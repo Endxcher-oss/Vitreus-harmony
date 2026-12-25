@@ -65,10 +65,10 @@ export class RemoteCapture {
   }
   static normalizeServer(value: string): string {
     const url = value.trim().replace(/\/+$/, '');
-    if (!/^https?:\/\/[^/?#@]+(?::\d+)?(?:\/[^?#]*)?$/i.test(url) || /[\s\\]/.test(url)) {
-      throw new Error('请输入不含账号、查询参数或片段的 HTTP(S) 服务器地址');
+    if (!/^https?:\/\/[^/?#@]+(?::\d+)?(?:\/[^?#]*)?(?:\?[^#]*)?$/i.test(url) || /[\s\\]/.test(url)) {
+      throw new Error('请输入不含账号或片段的 HTTP(S) 服务器地址');
     }
-    const path = url.replace(/^https?:\/\/[^/]+/i, '');
+    const path = url.replace(/^https?:\/\/[^/]+/i, '').replace(/\?.*$/i, '').replace(/\/+$/, '');
     if (path !== '') { throw new Error('当前验证版只支持根地址部署，请勿填写 /ignis 等路径前缀'); }
     return url;
   }

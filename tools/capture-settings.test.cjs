@@ -65,7 +65,7 @@ test('remote settings reject invalid addresses before writing configuration or c
   vm.runInContext('class Page {' + js(method) + '} globalThis.page = new Page()', sandbox);
   for (const address of [
     'http://example.test:0', 'https://example.test:65536', 'https://[:::]', 'https:///example.test',
-    'https://name:secret@example.test', 'https://example.test/?', 'https://example.test/#fragment'
+    'https://name:secret@example.test', 'https://example.test/#fragment'
   ]) {
     assert.equal(settings.save(f.ctx, address), false, address);
     sandbox.page.remoteServer = address;
@@ -74,6 +74,12 @@ test('remote settings reject invalid addresses before writing configuration or c
   }
   assert.equal(credentialWrites, 0);
   assert.equal(settings.load(f.ctx).server, valid);
+});
+test('remote settings accept a portal capability link with a query token', () => {
+  const f = fixture();
+  const portal = 'https://portal.example.test/?token=fixture-token';
+  assert.equal(f.RemoteServerSettings.save(f.ctx, portal), true);
+  assert.equal(f.RemoteServerSettings.load(f.ctx).server, portal);
 });
 test('clear removes related credentials and persists tombstone; pending/draft/notes untouched',async()=>{
   let removes=0; const f=fixture({remove:async()=>{removes++;}});

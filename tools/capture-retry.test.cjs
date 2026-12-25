@@ -147,6 +147,20 @@ test('upgrading an uncertain capture preserves the old prepared write and does n
   }
 });
 
+test('a portal token query on the root address is valid for Ignis capture', async () => {
+  const url = 'https://portal.example.test/?token=fixture-token';
+  const f = fixture(true);
+  assert.equal(f.sandbox.RemoteCapture.normalizeServer(url), url);
+  assert.throws(() => f.sandbox.RemoteCapture.normalizeServer('https://portal.example.test/ignis?token=fixture-token'),
+    /根地址/);
+  f.setServer(url);
+  const done = await f.capture('portal root');
+  assert.equal(done.stage, 'done');
+  assert.ok(f.calls.some(c => c.method === 'GET' && new URL(c.url).pathname === '/api/version'));
+  assert.ok(f.calls.every(c => new URL(c.url).origin === 'https://portal.example.test' &&
+    !new URL(c.url).searchParams.has('token')));
+});
+
 for (const native of [false, true]) {
   test(`${native ? 'Ignis' : 'WebDAV'} Service retry confirms lost index response without another mutation; successful same input is a new submission`, async () => {
     const f = fixture(native);

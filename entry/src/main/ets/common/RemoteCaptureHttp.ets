@@ -32,8 +32,11 @@ export class NativeRemoteRequester {
     try {
       const parsed = new url.URL(this.serverURL);
       if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
-        parsed.username === '' && parsed.password === '' && parsed.search === '' && parsed.hash === '') {
+        parsed.username === '' && parsed.password === '' && parsed.hash === '') {
         this.origin = parsed.origin;
+        // 查询参数（如 portal 的 ?token=）只用于 WebView 换取登录 Cookie，
+        // 请求 API 时始终基于不含查询串的根地址拼接路径。
+        this.serverURL = parsed.origin + parsed.pathname.replace(/\/+$/, '');
       }
     } catch (e) {
       // 无效地址在发送前拒绝，不读取 Cookie、不发送凭据。

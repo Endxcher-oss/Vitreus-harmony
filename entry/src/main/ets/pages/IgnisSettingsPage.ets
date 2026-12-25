@@ -154,7 +154,7 @@ struct IgnisSettingsPage {
     if (this.remoteSaving || this.credentialLoading || this.credentialLoadFailed) { return; }
     const server = RemoteServerSettings.normalizeAddress(this.remoteServer);
     if (server === '') {
-      this.error = '请填写有效的 HTTP(S) 地址，不含账号、查询参数或片段';
+      this.error = '请填写有效的 HTTP(S) 地址，不含账号或片段';
       return;
     }
     this.remoteSaving = true;
@@ -174,7 +174,8 @@ struct IgnisSettingsPage {
         return;
       }
       AppStorage.setOrCreate('serverUrl', server);
-      this.saved = server.replace(/^https?:\/\/[^/]+/i, '') !== ''
+      const path = server.replace(/^https?:\/\/[^/]+/i, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+      this.saved = path !== ''
         ? '配置已保存；速记与剪藏请使用服务器根地址' : '服务器配置已保存';
       this.refreshRemoteLabel();
       if (connect) {
@@ -261,7 +262,7 @@ struct IgnisSettingsPage {
                   hapticLight();
                   this.saveRemote();
                 })
-              Text('密码加密保存在本机。速记与剪藏仅支持服务器根地址；子路径地址可用于浏览笔记。')
+              Text('密码加密保存在本机。速记与剪藏仅支持服务器根地址（可带查询参数）；子路径地址可用于浏览笔记。')
                 .fontSize(Theme.FS_FOOT).fontColor(Theme.TEXT_TERTIARY).lineHeight(17)
             }
             Button(this.remoteSaving ? '处理中…' : '清除远程配置')
